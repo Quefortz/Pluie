@@ -190,24 +190,30 @@ small{opacity:.7;font-weight:600}
   <div class="pn p"><h3>Son cezalar</h3><div id="penList"></div></div>
 </section>
 
-<section class="view" id="v-etkinlikler" hidden>
-  <h2 class="sec">Etkinlikler</h2>
+<section class="view" id="v-topluluk" hidden>
+  <h2 class="sec">Topluluk</h2>
+  <div class="seg"><button type="button" class="btn sm y" data-sub="ev">Etkinlikler</button><button type="button" class="btn sm" data-sub="gv">Çekilişler</button><button type="button" class="btn sm" data-sub="mem" data-need="member" hidden>Üyeler</button></div>
+  <div data-pane="ev">
   <form class="pn" id="evForm" data-perm="events" hidden><h3>Yeni etkinlik</h3>
     <label class="fld">Başlık<input name="t" required maxlength="80"></label>
     <label class="fld">Tarih ve saat<input name="w" type="datetime-local" required></label>
     <label class="fld">Açıklama<input name="d" maxlength="200"></label>
     <button class="btn y sm">Ekle</button></form>
   <div id="evList"></div>
-</section>
-
-<section class="view" id="v-cekilisler" hidden>
-  <h2 class="sec">Çekilişler</h2>
+</div>
+  <div data-pane="gv" hidden>
   <form class="pn" id="gvForm" data-perm="events" hidden><h3>Yeni çekiliş</h3>
     <label class="fld">Başlık<input name="t" required maxlength="80"></label>
     <label class="fld">Ödül<input name="p" required maxlength="80"></label>
     <button class="btn y sm">Başlat</button></form>
   <div id="gvList"></div>
+</div>
+  <div data-pane="mem" hidden>
+  <div id="memList"></div>
+</div>
 </section>
+
+
 
 <section class="view" id="v-minigameler" hidden>
   <h2 class="sec">Minigameler</h2>
@@ -215,10 +221,7 @@ small{opacity:.7;font-weight:600}
   <div id="gPlay" hidden><div class="gbar"><button type="button" class="btn sm" id="gBack">← Oyunlar</button><h3 id="gTitle"></h3></div><div id="gBox"></div><div id="gLb"></div></div>
 </section>
 
-<section class="view" id="v-uyeler" data-need="member" hidden>
-  <h2 class="sec">Üyeler</h2>
-  <div id="memList"></div>
-</section>
+
 
 <section class="view" id="v-yonetim" data-need="admin" hidden>
   <h2 class="sec">Yönetim</h2>
@@ -242,8 +245,7 @@ small{opacity:.7;font-weight:600}
 <nav class="nav" aria-label="Ana menü">
   <a href="#ana" data-t="ana"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Ana</a>
   <a href="#bagis" data-t="bagis" data-need="member" hidden><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h5a2 2 0 0 1 0 4H9"/></svg></span>Bağış</a>
-  <a href="#etkinlikler" data-t="etkinlikler"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Etkinlik</a>
-  <a href="#cekilisler" data-t="cekilisler"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-3-5-7-3-5 0M12 9c3-5 7-3 5 0"/></svg></span>Çekiliş</a>
+  <a href="#topluluk" data-t="topluluk"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6.2 4.5 2 4.5 5.8"/></svg></span>Topluluk</a>
   <button type="button" id="more" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>Menü</button>
 </nav>
 <div class="back" id="back"></div>
@@ -251,9 +253,9 @@ small{opacity:.7;font-weight:600}
   <h3>Menü</h3>
   <div class="tiles">
     <a class="btn y" href="#duyurular" data-need="member" hidden>Duyurular</a><a class="btn m" href="#xp-ceza" data-need="member" hidden>XP &amp; Ceza</a>
-    <a class="btn" href="#minigameler" style="background:var(--l)">Minigameler</a><a class="btn b" href="#uyeler" data-need="member" hidden>Üyeler</a>
+    <a class="btn" href="#minigameler" style="background:var(--l)">Minigameler</a>
     <a class="btn" href="#yonetim" data-need="admin" hidden>Yönetim</a><button type="button" class="btn p ask">Yönetime soru sor</button>
-    <button type="button" class="btn" id="auth2">Giriş / Kayıt</button>
+    <button type="button" class="btn" id="auth2">Giriş / Kayıt</button><button type="button" class="btn" id="pwBtn" data-need="member" hidden>Şifremi değiştir</button>
   </div>
 </div>
 
@@ -263,7 +265,7 @@ small{opacity:.7;font-weight:600}
   <form id="gF">
     <label class="fld">Oyun içi adın<input id="gN" required maxlength="24" autocomplete="username"></label>
     <label class="fld">Şifre (en az 6 karakter)<input id="gP" type="password" required minlength="6" autocomplete="current-password"></label>
-    <p class="err" id="gE"></p>
+    <p class="note" id="gH" hidden>Oyun içi adın, oyundaki adınla aynı olmalı. Yöneticiler seni kontrol edip onaylayacak.</p><p class="err" id="gE"></p>
     <button class="btn y" id="gB">Giriş yap</button>
   </form>
   <p style="margin:16px 0 0"><button type="button" class="btn sm" id="gG">Misafir olarak gez</button></p>
@@ -285,7 +287,7 @@ small{opacity:.7;font-weight:600}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updatePassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,addDoc,collection,onSnapshot,serverTimestamp,increment,writeBatch,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app=initializeApp({apiKey:"AIzaSyBcb-Qw8MRAPZZQm4bnZuh-LQu3QB2g6u4",authDomain:"pluie-klan-website-f6114.firebaseapp.com",projectId:"pluie-klan-website-f6114",storageBucket:"pluie-klan-website-f6114.firebasestorage.app",messagingSenderId:"497980155776",appId:"1:497980155776:web:54f8f6be41beba83060365"});
@@ -294,6 +296,9 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mail=n=>'u'+[...new TextEncoder().encode(n.trim().toLowerCase())].map(b=>b.toString(16).padStart(2,'0')).join('')+'@pluie.invalid';
 const PERMS={announce:'Duyuru yaz',events:'Etkinlik ve çekiliş yönet',records:'Bağış, XP ve ceza gir',members:'Üyeleri onayla ve düzenle'};
+const VERIFY_URL='https://pluie-dogrula.bozkurtfurkan432.workers.dev',V={};
+const vcode=id=>'PLUIE-'+id.slice(0,5).toUpperCase();
+const vtxt=r=>!r?'':r==='...'?'Kontrol ediliyor…':r==='err'?'Doğrulama yapılamadı, biraz sonra tekrar dene.':!r.found?'✗ Oyuncu bulunamadı':(r.inClan===null?'':r.inClan?'✓ Klanda':'✗ Klanda değil')+(r.codeOk?'   ✓ Kod eşleşti':'');
 const D={events:[],giveaways:[],ann:[],users:[],pen:[],ques:[],roles:{}};
 let me=null,meDoc=null,guest=false,subs=[],meSub=null,quesSub=null,prevActive=null,gm='in',leaderExists=true;
 try{guest=sessionStorage.getItem('g')==='1'}catch(e){}
@@ -339,10 +344,13 @@ function access(){
   $('#auth2').textContent=me?'Çıkış yap':'Giriş / Kayıt';
   render();show(false);
 }
+let curSub='ev';
+function subTab(k){if(k==='mem'&&!active())k='ev';curSub=k;$$('[data-pane]').forEach(q=>q.hidden=q.dataset.pane!==k);$$('[data-sub]').forEach(b=>b.classList.toggle('y',b.dataset.sub===k))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b)subTab(b.dataset.sub)});
 const B=document.body,more=$('#more');
 const menu=o=>{B.classList.toggle('menu',o);more.setAttribute('aria-expanded',o)};
 function show(sc){
-  let h=location.hash.slice(1)||'ana',v=$('#v-'+h);
+  let h=location.hash.slice(1)||'ana';const SUBM={etkinlikler:'ev',cekilisler:'gv',uyeler:'mem'};if(SUBM[h]){curSub=SUBM[h];h='topluluk'}let v=$('#v-'+h);subTab(curSub);
   if(!v||(v.dataset.need==='member'&&!active())||(v.dataset.need==='admin'&&!isAdmin())){h='ana';v=$('#v-ana')}
   $$('.view').forEach(x=>x.hidden=x!==v);
   let main=false;$$('.nav a').forEach(a=>{const on=a.dataset.t===h;a.classList.toggle('on',on);if(on)main=true});
@@ -354,7 +362,7 @@ more.addEventListener('click',()=>menu(!B.classList.contains('menu')));
 $('#back').addEventListener('click',()=>menu(false));
 
 /* giriş ekranı */
-function mode(m){gm=m;$$('.seg [data-m]').forEach(b=>b.classList.toggle('y',b.dataset.m===m));$('#gB').textContent=m==='in'?'Giriş yap':m==='up'?'Kayıt ol':'Kurucu hesabını oluştur';$('#gE').textContent='';$('#gP').autocomplete=m==='in'?'current-password':'new-password'}
+function mode(m){gm=m;$$('.seg [data-m]').forEach(b=>b.classList.toggle('y',b.dataset.m===m));$('#gB').textContent=m==='in'?'Giriş yap':m==='up'?'Kayıt ol':'Kurucu hesabını oluştur';$('#gE').textContent='';$('#gH').hidden=m!=='up';$('#gP').autocomplete=m==='in'?'current-password':'new-password'}
 $$('.seg [data-m]').forEach(b=>b.addEventListener('click',()=>mode(b.dataset.m)));
 $('#gL').addEventListener('click',()=>mode('setup'));
 $('#gG').addEventListener('click',()=>{guest=true;try{sessionStorage.setItem('g','1')}catch(e){}access()});
@@ -386,7 +394,7 @@ function render(){
   $('#hudN').textContent=meDoc?meDoc.ign:'Misafir';
   $('#hudX').style.width=act?((meDoc.xp||0)%100)+'%':'0';
   $('#hudC').hidden=!act;$('#hudD').textContent=act?(meDoc.donated||0).toLocaleString('tr-TR'):'0';
-  $('#banner').innerHTML=act?'':!me?'<div class="banner">Klana katılmak ister misin? <button type="button" class="btn sm y" id="openGate">Kayıt ol</button></div>':meDoc?.status==='rejected'?'<div class="banner">Başvurun kabul edilmedi. Yöneticilere ulaşabilirsin.</div>':'<div class="banner">Hesabın onay bekliyor. Yöneticiler oyundaki klan listesine bakıp onaylayacak.</div>';
+  $('#banner').innerHTML=act?'':!me?'<div class="banner">Klana katılmak ister misin? <button type="button" class="btn sm y" id="openGate">Kayıt ol</button></div>':meDoc?.status==='rejected'?'<div class="banner">Başvurun kabul edilmedi. Yöneticilere ulaşabilirsin.</div>':'<div class="banner">Hesabın onay bekliyor. Yöneticiler seni klan listesinde kontrol edip onaylayacak.</div>';
 
   const nowL=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
   const ne=D.events.find(e=>(e.when||'')>=nowL),gv=D.giveaways.find(g=>g.status!=='done'),an=D.ann[0];
@@ -406,10 +414,10 @@ function render(){
   $('#donList').innerHTML=byD.map((u,i)=>`<div class="rw"><i class="rk">${i+1}</i><span>${esc(u.ign)}<div class="bar"><i style="--w:${Math.round((u.donated||0)/mx*100)}%"></i></div></span><b>${u.donated||0}</b></div>`).join('')||'<p>Henüz kayıt yok.</p>';
   $('#xpList').innerHTML=[...mem].sort((a,b)=>(b.xp||0)-(a.xp||0)).slice(0,15).map((u,i)=>`<div class="rw"><i class="rk">${i+1}</i><span>${esc(u.ign)} <small>${esc(u.rank||'')}</small></span><b>${u.xp||0} XP</b></div>`).join('')||'<p>Henüz kayıt yok.</p>';
   $('#penList').innerHTML=D.pen.slice(0,20).map(p=>`<div class="rw"><span>${esc(p.ign)}</span><b>${esc(p.reason)}</b>${del('penalties/'+p.id,can('records'))}</div>`).join('')||'<p>Ceza yok.</p>';
-  $('#memList').innerHTML=[...mem].sort((a,b)=>(a.role==='leader'?0:1)-(b.role==='leader'?0:1)||a.ign.localeCompare(b.ign,'tr')).map(u=>`<div class="pn"><div class="ev"><span class="av">${esc(u.ign[0]||'?')}</span><div><h3>${esc(u.ign)}</h3><p>${esc(roleName(u.role))} · ${esc(u.rank||'')}</p>${can('members')?`<button class="btn sm" data-rank="${u.id}">Rank düzenle</button>`:''}</div></div></div>`).join('')||empty('Henüz üye yok.');
+  $('#memList').innerHTML=[...mem].sort((a,b)=>(a.role==='leader'?0:1)-(b.role==='leader'?0:1)||a.ign.localeCompare(b.ign,'tr')).map(u=>`<div class="pn"><div class="ev"><span class="av">${esc(u.ign[0]||'?')}</span><div><h3>${esc(u.ign)}</h3><p>${esc(roleName(u.role))} · ${esc(u.rank||'')}</p>${can('members')?`<button class="btn sm" data-rank="${u.id}">Rank düzenle</button> <button type="button" class="btn sm" data-pw="${u.id}">Şifre sıfırla</button>`:''}</div></div></div>`).join('')||empty('Henüz üye yok.');
 
   if(!isAdmin())return;
-  $('#pendList').innerHTML=D.users.filter(u=>u.status==='pending').map(u=>`<div class="rw"><span>${esc(u.ign)}</span><button class="btn sm m" data-ok="${u.id}">Onayla</button><button class="btn sm" data-no="${u.id}">Reddet</button></div>`).join('')||'<p>Bekleyen yok.</p>';
+  $('#pendList').innerHTML=D.users.filter(u=>u.status==='pending').map(u=>`<div class="pn" style="margin-bottom:12px"><h3>${esc(u.ign)}</h3><p><small>${vtxt(V[u.id])||'Henüz kontrol edilmedi.'}</small></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm b" data-vf="${u.id}">Doğrula</button><button type="button" class="btn sm m" data-ok="${u.id}">Onayla</button><button type="button" class="btn sm" data-no="${u.id}">Reddet</button></div></div>`).join('')||'<p>Bekleyen yok.</p>';
   const sel=$('#recU'),v=sel.value;sel.innerHTML=mem.map(u=>`<option value="${u.id}">${esc(u.ign)}</option>`).join('');if(v)sel.value=v;
   $('#quesList').innerHTML=D.ques.map(q=>`<div class="rw"><span><b>${esc(q.name)}:</b> ${esc(q.text)}</span>${del('questions/'+q.id,true)}</div>`).join('')||'<p>Soru yok.</p>';
   if(isLeader()){
@@ -436,6 +444,8 @@ document.addEventListener('click',async e=>{
     else if(d.ok)await updateDoc(doc(db,'users',d.ok),{status:'active'});
     else if(d.no)await updateDoc(doc(db,'users',d.no),{status:'rejected'});
     else if(d.rank){const u=D.users.find(x=>x.id===d.rank),r=prompt('Yeni rank:',u?.rank||'');if(r!==null)await updateDoc(doc(db,'users',d.rank),{rank:r.trim()})}
+    else if(d.pw){const u=D.users.find(x=>x.id===d.pw);if(u&&confirm(u.ign+' için geçici şifre oluşturulsun mu?')){const tk=await me.getIdToken();const r=await fetch(VERIFY_URL+'/reset',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({uid:d.pw,token:tk})});const j=await r.json().catch(()=>({}));if(r.ok&&j.password)prompt(u.ign+' için geçici şifre (üyeye ilet, girince kendi şifresini değiştirsin):',j.password);else toast(j.error||'Sıfırlanamadı')}}
+    else if(d.vf){const u=D.users.find(x=>x.id===d.vf);if(u){V[u.id]='...';render();try{const r=await fetch(VERIFY_URL+'/verify?name='+encodeURIComponent(u.ign));V[u.id]=r.ok?await r.json():'err'}catch(x){V[u.id]='err'}render()}}
     else if(d.saverole){const perms={};$$(`[data-rp^="${d.saverole}:"]`).forEach(c=>perms[c.dataset.rp.split(':')[1]]=c.checked);await updateDoc(doc(db,'roles',d.saverole),{perms});toast('Rol kaydedildi')}
   }catch(x){toast(d.join?'Zaten katıldın ya da çekiliş kapalı.':errMsg(x))}
 });
@@ -452,6 +462,8 @@ form('#recForm',async f=>{
   else await updateDoc(doc(db,'users',u),{[k]:increment(n)});
 });
 
+$('#pwBtn').addEventListener('click',async()=>{menu(false);const np=prompt('Yeni şifre (en az 6 karakter):');if(!np)return;if(np.length<6){toast('En az 6 karakter olmalı.');return}
+  try{await updatePassword(auth.currentUser,np);toast('Şifren değişti.')}catch(x){toast(x.code==='auth/requires-recent-login'?'Güvenlik için çıkış yapıp tekrar giriş yap, sonra dene.':errMsg(x))}});
 /* yedek */
 $('#backup').addEventListener('click',async()=>{try{
   const out={exportedAt:new Date().toISOString()};
@@ -637,49 +649,71 @@ function dart(box){
 }
 
 function pinball(box){
-  const W=320,H=480,Rb=8,BUMP=[{x:110,y:160,r:24,c:'#FF9CC2'},{x:210,y:160,r:24,c:'#5BB5F5'},{x:160,y:250,r:24,c:'#FFD54A'}];
-  const FL=[{px:92,py:432,a:.5,rest:.5,act:-.5,w:0},{px:228,py:432,a:Math.PI-.5,rest:Math.PI-.5,act:Math.PI+.5,w:0}];
-  let ball=null,score=0,balls=3,state='ready',raf,last=performance.now();const key={l:false,r:false},P=new Map();
-  box.innerHTML='<div class="gst"><span>Puan: <b id="pp">0</b></span><span>Top: <b id="pb">3</b></span></div><canvas class="gcv" width="320" height="480"></canvas><p class="note" id="pm"></p><div class="btns"><button type="button" class="btn y sm" id="pr">Yeniden</button></div>';
-  const cv=box.querySelector('canvas'),x=cv.getContext('2d'),pm=box.querySelector('#pm'),pp=box.querySelector('#pp'),pb=box.querySelector('#pb');
-  const msg=()=>{pm.textContent=state==='ready'?'Başlatmak için dokun. Sol/sağ yarıya basarak yarım flipperleri oynat (ya da ← → tuşları).':state==='over'?'Oyun bitti! Puan: '+score:''};msg();
-  const launch=()=>{if(state!=='ready')return;ball={x:60+Math.random()*200,y:30,vx:(Math.random()-.5)*160,vy:0};state='play';msg()};
-  function seg(x1,y1,x2,y2,e,w,px,py){
-    const dx=x2-x1,dy=y2-y1;let t=((ball.x-x1)*dx+(ball.y-y1)*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));
-    const qx=x1+t*dx,qy=y1+t*dy;let nx=ball.x-qx,ny=ball.y-qy;const d=Math.hypot(nx,ny);if(d>=Rb||d===0)return;
-    nx/=d;ny/=d;ball.x=qx+nx*Rb;ball.y=qy+ny*Rb;
+  const W=320,H=480,Rb=8,FR=7,L=60;
+  const BUMP=[{x:105,y:150,r:22,c:'#FF9CC2'},{x:215,y:150,r:22,c:'#5BB5F5'},{x:160,y:215,r:24,c:'#FFD54A'},{x:160,y:98,r:15,c:'#6EDDB5'}];
+  const TGT=[180,206,232].map(y=>({x:28,y,r:8,up:true})).concat([180,206,232].map(y=>({x:292,y,r:8,up:true})));
+  const LIT=[100,160,220].map(x=>({x,y:46,on:false}));
+  const KICK=[[48,312,78,372],[272,312,242,372]];
+  const WALL=[[0,70,70,0],[320,70,250,0],[0,350,90,432],[320,350,230,432]];
+  const FL=[{px:90,py:432,rest:.55,act:-.25,a:.55,w:0},{px:230,py:432,rest:Math.PI-.55,act:Math.PI+.25,a:Math.PI-.55,w:0}];
+  let ball=null,score=0,balls=3,mult=1,saver=0,still=0,state='ready',raf,last=performance.now();const key={l:false,r:false},P=new Map();
+  box.innerHTML='<div class="gst"><span>Puan: <b id="pp">0</b></span><span>Çarpan: <b id="pc">x1</b></span><span>Top: <b id="pb">3</b></span></div><canvas class="gcv" width="320" height="480"></canvas><p class="note" id="pm"></p><div class="btns"><button type="button" class="btn y sm" id="pr">Yeniden</button></div>';
+  const cv=box.querySelector('canvas'),x=cv.getContext('2d'),pm=box.querySelector('#pm'),pp=box.querySelector('#pp'),pb=box.querySelector('#pb'),pc=box.querySelector('#pc');
+  const msg=t=>{pm.textContent=t!==undefined?t:state==='ready'?'Başlatmak için dokun. Sol/sağ yarıya basarak flipperleri oynat (ya da ← → tuşları). Üstteki 3 ışığı yak: çarpan artar. Yan hedefleri indir: bonus.':state==='over'?'Oyun bitti! Puan: '+score:''};msg();
+  const launch=()=>{if(state!=='ready')return;ball={x:60+Math.random()*200,y:30,vx:(Math.random()-.5)*160,vy:0};saver=10;state='play';msg()};
+  function seg(x1,y1,x2,y2,e,w,px,py,rr){
+    const R=Rb+(rr||0),dx=x2-x1,dy=y2-y1;let t=((ball.x-x1)*dx+(ball.y-y1)*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));
+    const qx=x1+t*dx,qy=y1+t*dy;let nx=ball.x-qx,ny=ball.y-qy;const d=Math.hypot(nx,ny);if(d>=R||d===0)return null;
+    nx/=d;ny/=d;ball.x=qx+nx*R;ball.y=qy+ny*R;
     const wx=w?-w*(qy-py):0,wy=w?w*(qx-px):0;let vx=ball.vx-wx,vy=ball.vy-wy;const vn=vx*nx+vy*ny;
-    if(vn<0){vx-=(1+e)*vn*nx;vy-=(1+e)*vn*ny}ball.vx=vx+wx;ball.vy=vy+wy;
+    if(vn<0){vx-=(1+e)*vn*nx;vy-=(1+e)*vn*ny}ball.vx=vx+wx;ball.vy=vy+wy;return[nx,ny];
   }
+  const circ=(c,push,k)=>{const dx=ball.x-c.x,dy=ball.y-c.y,d=Math.hypot(dx,dy);if(d>=c.r+Rb||d===0)return false;
+    const nx=dx/d,ny=dy/d;ball.x=c.x+nx*(c.r+Rb);ball.y=c.y+ny*(c.r+Rb);const vn=ball.vx*nx+ball.vy*ny;
+    if(vn<0){ball.vx-=k*vn*nx;ball.vy-=k*vn*ny}ball.vx+=nx*push;ball.vy+=ny*push;return true};
   function step(dt){
-    FL.forEach((f,i)=>{const tg=(i?key.r:key.l)?f.act:f.rest,da=tg-f.a,s=Math.sign(da)*Math.min(Math.abs(da),16*dt);f.a+=s;f.w=s/dt});
+    FL.forEach((f,i)=>{const tg=(i?key.r:key.l)?f.act:f.rest,da=tg-f.a,s=Math.sign(da)*Math.min(Math.abs(da),18*dt);f.a+=s;f.w=s/dt});
     if(state!=='play')return;
-    for(let k=0;k<4;k++){const h=dt/4;
+    saver=Math.max(0,saver-dt);
+    const n=Math.min(20,Math.max(4,Math.ceil(Math.hypot(ball.vx,ball.vy)*dt/(Rb*.45)))),h=dt/n;
+    for(let k=0;k<n;k++){
       ball.vy+=900*h;ball.x+=ball.vx*h;ball.y+=ball.vy*h;
       if(ball.x<Rb){ball.x=Rb;ball.vx=Math.abs(ball.vx)*.8}
       if(ball.x>W-Rb){ball.x=W-Rb;ball.vx=-Math.abs(ball.vx)*.8}
       if(ball.y<Rb){ball.y=Rb;ball.vy=Math.abs(ball.vy)*.8}
-      seg(0,340,92,432,.5);seg(320,340,228,432,.5);
-      FL.forEach(f=>seg(f.px,f.py,f.px+60*Math.cos(f.a),f.py+60*Math.sin(f.a),.3,f.w,f.px,f.py));
-      BUMP.forEach(b=>{const dx=ball.x-b.x,dy=ball.y-b.y,d=Math.hypot(dx,dy);if(d<b.r+Rb){const nx=dx/d,ny=dy/d;ball.x=b.x+nx*(b.r+Rb);ball.y=b.y+ny*(b.r+Rb);const vn=ball.vx*nx+ball.vy*ny;if(vn<0){ball.vx-=2*vn*nx;ball.vy-=2*vn*ny}ball.vx+=nx*170;ball.vy+=ny*170;score+=100;b.hit=1}});
-      ball.vx=Math.max(-800,Math.min(800,ball.vx));ball.vy=Math.max(-800,Math.min(800,ball.vy));
+      WALL.forEach(q=>seg(q[0],q[1],q[2],q[3],.5));
+      KICK.forEach(q=>{const r=seg(q[0],q[1],q[2],q[3],.4,0,0,0,3);if(r){ball.vx+=r[0]*300;ball.vy+=r[1]*300;score+=10*mult}});
+      FL.forEach(f=>seg(f.px,f.py,f.px+L*Math.cos(f.a),f.py+L*Math.sin(f.a),.3,f.w,f.px,f.py,FR));
+      BUMP.forEach(b=>{if(circ(b,170,2)){score+=100*mult;b.hit=1}});
+      TGT.forEach(t=>{if(t.up&&circ(t,0,1.8)){t.up=false;score+=200*mult;if(TGT.every(q=>!q.up)){score+=1000*mult;setTimeout(()=>TGT.forEach(q=>q.up=true),700)}}});
+      LIT.forEach(l=>{if(!l.on&&Math.hypot(ball.x-l.x,ball.y-l.y)<14){l.on=true;score+=50*mult;if(LIT.every(q=>q.on)){mult=Math.min(5,mult+1);score+=500;LIT.forEach(q=>q.on=false)}}});
+      const sp=Math.hypot(ball.vx,ball.vy);if(sp>800){ball.vx*=800/sp;ball.vy*=800/sp}
     }
-    if(ball.y>H+20){balls--;ball=null;state=balls>0?'ready':'over';if(state==='over')saveScore('pinball',score);msg()}
+    still=Math.hypot(ball.vx,ball.vy)<14?still+dt:0;if(still>2){ball.vx+=(Math.random()-.5)*240;ball.vy-=160;still=0}
+    if(ball.y>H+20){
+      if(saver>0){ball={x:160,y:30,vx:(Math.random()-.5)*120,vy:0};msg('Top kurtarıldı!');setTimeout(()=>msg(),1500)}
+      else{balls--;ball=null;mult=1;state=balls>0?'ready':'over';if(state==='over')saveScore('pinball',score);msg()}
+    }
   }
   function draw(){
     x.clearRect(0,0,W,H);x.lineCap='round';x.strokeStyle='#25305A';x.lineWidth=5;
-    [[0,340,92,432],[320,340,228,432]].forEach(([a,b,c,d])=>{x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()});
-    BUMP.forEach(b=>{b.hit=Math.max(0,(b.hit||0)-.06);x.beginPath();x.arc(b.x,b.y,b.r+b.hit*4,0,7);x.fillStyle=b.c;x.fill();x.lineWidth=3;x.strokeStyle='#25305A';x.stroke()});
-    FL.forEach((f,i)=>{const ex=f.px+60*Math.cos(f.a),ey=f.py+60*Math.sin(f.a);x.beginPath();x.moveTo(f.px,f.py);x.lineTo(ex,ey);x.lineWidth=14;x.strokeStyle='#25305A';x.stroke();x.lineWidth=7;x.strokeStyle=i?'#5BB5F5':'#FF9CC2';x.stroke()});
+    WALL.forEach(q=>{x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(q[2],q[3]);x.stroke()});
+    LIT.forEach(l=>{x.beginPath();x.arc(l.x,l.y,8,0,7);x.fillStyle=l.on?'#FFD54A':'#fff';x.fill();x.lineWidth=3;x.stroke()});
+    TGT.forEach(t=>{x.beginPath();x.arc(t.x,t.y,t.r,0,7);x.fillStyle=t.up?'#B8A4F5':'#E3E8F4';x.fill();x.lineWidth=3;x.stroke()});
+    KICK.forEach((q,i)=>{x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(q[2],q[3]);x.lineWidth=12;x.strokeStyle='#25305A';x.stroke();x.lineWidth=6;x.strokeStyle=i?'#5BB5F5':'#FF9CC2';x.stroke()});
+    x.strokeStyle='#25305A';
+    BUMP.forEach(b=>{b.hit=Math.max(0,(b.hit||0)-.06);x.beginPath();x.arc(b.x,b.y,b.r+b.hit*4,0,7);x.fillStyle=b.c;x.fill();x.lineWidth=3;x.stroke()});
+    FL.forEach((f,i)=>{x.beginPath();x.moveTo(f.px,f.py);x.lineTo(f.px+L*Math.cos(f.a),f.py+L*Math.sin(f.a));x.lineWidth=FR*2+4;x.strokeStyle='#25305A';x.stroke();x.lineWidth=FR*2-2;x.strokeStyle=i?'#5BB5F5':'#FF9CC2';x.stroke()});
     if(ball){x.beginPath();x.arc(ball.x,ball.y,Rb,0,7);x.fillStyle='#FFD54A';x.fill();x.lineWidth=3;x.strokeStyle='#25305A';x.stroke()}
-    pp.textContent=score;pb.textContent=balls;
+    if(saver>0&&state==='play'){x.fillStyle='#25305A';x.font='700 12px Nunito,sans-serif';x.fillText('Top koruyucu: '+Math.ceil(saver),104,22)}
+    pp.textContent=score;pb.textContent=balls;pc.textContent='x'+mult;
   }
   function loop(t){const dt=Math.min(.033,(t-last)/1000);last=t;step(dt);draw();raf=requestAnimationFrame(loop)}
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);launch();const r=cv.getBoundingClientRect(),sd=(e.clientX-r.left)<r.width/2?'l':'r';P.set(e.pointerId,sd);key[sd]=true});
   const up=e=>{const sd=P.get(e.pointerId);P.delete(e.pointerId);if(sd)key[sd]=[...P.values()].includes(sd)};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   const KM={ArrowLeft:'l',z:'l',Z:'l',ArrowRight:'r',m:'r',M:'r'};
-  const kd=e=>{if(typing(e))return;const s=KM[e.key];if(s){e.preventDefault();launch();key[s]=true}},ku=e=>{const s=KM[e.key];if(s)key[s]=false};
+  const kd=e=>{if(typing(e))return;const q=KM[e.key];if(q){e.preventDefault();launch();key[q]=true}},ku=e=>{const q=KM[e.key];if(q)key[q]=false};
   addEventListener('keydown',kd);addEventListener('keyup',ku);
   box.querySelector('#pr').onclick=()=>openG('pinball');
   raf=requestAnimationFrame(loop);
