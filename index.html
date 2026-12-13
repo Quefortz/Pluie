@@ -181,13 +181,14 @@ small{opacity:.7;font-weight:600}
 
 <section class="view" id="v-bagis" data-need="member" hidden>
   <h2 class="sec">Görev bağışı</h2>
-  <div class="pn" id="donList"></div>
+  <div class="seg" data-perfor="d"><button type="button" class="btn sm y" data-per="t">Toplam</button><button type="button" class="btn sm" data-per="w">Haftalık</button><button type="button" class="btn sm" data-per="m">Aylık</button></div><div class="pn" id="donList"></div>
 </section>
 
 <section class="view" id="v-xp-ceza" data-need="member" hidden>
   <h2 class="sec">XP &amp; Ceza</h2>
-  <div class="pn m"><h3>XP sıralaması</h3><div id="xpList"></div></div>
+  <div class="pn m"><h3>XP sıralaması</h3><div class="seg" data-perfor="x"><button type="button" class="btn sm y" data-per="t">Toplam</button><button type="button" class="btn sm" data-per="w">Haftalık</button><button type="button" class="btn sm" data-per="m">Aylık</button></div><p class="note" id="perNote"></p><div id="xpList"></div></div>
   <div class="pn p"><h3>Son cezalar</h3><div id="penList"></div></div>
+  <div class="pn b"><h3>Son görevler</h3><div id="questList"></div></div>
 </section>
 
 <section class="view" id="v-topluluk" hidden>
@@ -232,6 +233,17 @@ small{opacity:.7;font-weight:600}
     <label class="fld">Miktar<input name="n" type="number" value="0"></label>
     <label class="fld">Neden (ceza için)<input name="r" maxlength="100"></label>
     <button class="btn y sm">Kaydet</button></form>
+  <div class="pn p" data-perm="records" hidden><h3>Ceza önerileri</h3><div id="propList"></div></div>
+  <form class="pn" id="rulesForm" data-perm="leader" hidden><h3>Otomatik kurallar</h3>
+    <p><small id="syncInfo"></small></p>
+    <label class="perm"><input type="checkbox" name="enabled"> Otomatik ceza takibi açık</label>
+    <label class="fld">Ceza modu<select name="mode"><option value="proposal">Öneri (ben onaylarım)</option><option value="auto">Otomatik (doğrudan ekle)</option></select></label>
+    <label class="fld">Şu tarihten sonra biten görevlere uygula<input name="startFrom" type="datetime-local"></label>
+    <label class="fld">Görevde en az XP<input name="questMinXp" type="number" min="0"></label>
+    <label class="fld">Ceza (altın)<input name="questPenaltyGold" type="number" min="0"></label>
+    <label class="perm"><input type="checkbox" name="exemptStaff"> Lider ve yardımcı liderler muaf</label>
+    <label class="perm"><input type="checkbox" name="exemptNew"> Görev başladıktan sonra katılanlar muaf</label>
+    <button class="btn y sm" style="margin-top:8px">Kaydet</button></form>
   <div class="pn b" data-perm="members" hidden><h3>Gelen sorular</h3><div id="quesList"></div></div>
   <div data-perm="leader" hidden>
     <div class="pn l"><h3>Üye rolleri</h3><div id="roleAssign"></div></div>
@@ -299,8 +311,8 @@ const PERMS={announce:'Duyuru yaz',events:'Etkinlik ve çekiliş yönet',records
 const VERIFY_URL='https://pluie-dogrula.bozkurtfurkan432.workers.dev',V={};
 const vcode=id=>'PLUIE-'+id.slice(0,5).toUpperCase();
 const vtxt=r=>!r?'':r==='...'?'Kontrol ediliyor…':r==='err'?'Doğrulama yapılamadı, biraz sonra tekrar dene.':!r.found?'✗ Oyuncu bulunamadı':(r.inClan===null?'':r.inClan?'✓ Klanda':'✗ Klanda değil')+(r.codeOk?'   ✓ Kod eşleşti':'');
-const D={events:[],giveaways:[],ann:[],users:[],pen:[],ques:[],roles:{}};
-let me=null,meDoc=null,guest=false,subs=[],meSub=null,quesSub=null,prevActive=null,gm='in',leaderExists=true;
+const D={events:[],giveaways:[],ann:[],users:[],pen:[],ques:[],roles:{},wvm:[],wvq:[],prop:[],rules:null,sync:null};
+let me=null,meDoc=null,guest=false,subs=[],meSub=null,quesSub=null,propSub=null,perD='t',perX='t',prevActive=null,gm='in',leaderExists=true;
 try{guest=sessionStorage.getItem('g')==='1'}catch(e){}
 const active=()=>!!meDoc&&meDoc.status==='active';
 const isLeader=()=>active()&&meDoc.role==='leader';
@@ -318,14 +330,17 @@ const del=(p,ok)=>ok?`<button class="btn sm" data-del="${p}">Sil</button>`:'';
 /* veri dinleyicileri */
 function snap(path,key,sort){subs.push(onSnapshot(collection(db,path),s=>{D[key]=s.docs.map(d=>({id:d.id,...d.data()}));if(sort)D[key].sort(sort);render()},e=>console.warn(path,e.code)))}
 function listen(){
-  subs.forEach(u=>u());subs=[];quesSub&&quesSub();quesSub=null;
+  subs.forEach(u=>u());subs=[];quesSub&&quesSub();quesSub=null;propSub&&propSub();propSub=null;
   snap('events','events',(a,b)=>(a.when||'').localeCompare(b.when||''));
   snap('giveaways','giveaways',newest);
   if(active()){
-    snap('announcements','ann',newest);snap('users','users');snap('penalties','pen',newest);
+    snap('announcements','ann',newest);snap('users','users');snap('penalties','pen',newest);snap('wvMembers','wvm');snap('wvQuests','wvq',(a,b)=>(b.end||'').localeCompare(a.end||''));
+    subs.push(onSnapshot(doc(db,'config','rules'),sn=>{D.rules=sn.exists()?sn.data():null;render()},e=>console.warn('rules',e.code)));
+    subs.push(onSnapshot(doc(db,'wvState','sync'),sn=>{D.sync=sn.exists()?sn.data():null;render()},e=>console.warn('sync',e.code)));
     subs.push(onSnapshot(collection(db,'roles'),s=>{D.roles={};s.docs.forEach(d=>D.roles[d.id]=d.data());access()},e=>console.warn('roles',e.code)));
   }
 }
+function ensureProp(){if(can('records')&&!propSub)propSub=onSnapshot(collection(db,'penaltyProposals'),sn=>{D.prop=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn('prop',e.code))}
 function ensureQues(){if(can('members')&&!quesSub)quesSub=onSnapshot(collection(db,'questions'),s=>{D.ques=s.docs.map(d=>({id:d.id,...d.data()})).sort(newest);render()},e=>console.warn('questions',e.code))}
 
 onAuthStateChanged(auth,u=>{
@@ -389,7 +404,7 @@ $('#gF').addEventListener('submit',async e=>{
 
 /* ekranlar */
 function render(){
-  ensureQues();
+  ensureQues();ensureProp();
   const act=active();
   $('#hudN').textContent=meDoc?meDoc.ign:'Misafir';
   $('#hudX').style.width=act?((meDoc.xp||0)%100)+'%':'0';
@@ -410,17 +425,27 @@ function render(){
   $('#annList').innerHTML=D.ann.map(a=>`<article class="pn"><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p><p><small>${esc(a.by||'')} ${fmt(a.at?.seconds*1000,{day:'numeric',month:'long'})}</small></p>${del('announcements/'+a.id,can('announce'))}</article>`).join('')||empty('Henüz duyuru yok.');
 
   const mem=D.users.filter(u=>u.status==='active');
-  const byD=[...mem].sort((a,b)=>(b.donated||0)-(a.donated||0)),mx=Math.max(1,byD[0]?.donated||0);
-  $('#donList').innerHTML=byD.map((u,i)=>`<div class="rw"><i class="rk">${i+1}</i><span>${esc(u.ign)}<div class="bar"><i style="--w:${Math.round((u.donated||0)/mx*100)}%"></i></div></span><b>${u.donated||0}</b></div>`).join('')||'<p>Henüz kayıt yok.</p>';
-  $('#xpList').innerHTML=[...mem].sort((a,b)=>(b.xp||0)-(a.xp||0)).slice(0,15).map((u,i)=>`<div class="rw"><i class="rk">${i+1}</i><span>${esc(u.ign)} <small>${esc(u.rank||'')}</small></span><b>${u.xp||0} XP</b></div>`).join('')||'<p>Henüz kayıt yok.</p>';
-  $('#penList').innerHTML=D.pen.slice(0,20).map(p=>`<div class="rw"><span>${esc(p.ign)}</span><b>${esc(p.reason)}</b>${del('penalties/'+p.id,can('records'))}</div>`).join('')||'<p>Ceza yok.</p>';
+  const useW=D.wvm.length>0,src=useW?D.wvm:mem;
+  const dk={t:'donTotal',w:'donWeek',m:'donMonth'}[perD],xk={t:'xp',w:'weekXp',m:'monthXp'}[perX];
+  const dget=useW?(u=>u[dk]||0):(u=>u.donated||0),xget=useW?(u=>u[xk]||0):(u=>u.xp||0),nm=u=>esc(u.ign||u.username);
+  const byD=[...src].sort((a,b)=>dget(b)-dget(a)),mx=Math.max(1,dget(byD[0]||{}));
+  $('#donList').innerHTML=byD.map((u,i)=>`<div class="rw"><i class="rk">${i+1}</i><span>${nm(u)}<div class="bar"><i style="--w:${Math.round(dget(u)/mx*100)}%"></i></div></span><b>${dget(u)}</b></div>`).join('')||'<p>Henüz kayıt yok.</p>';
+  $('#xpList').innerHTML=[...src].sort((a,b)=>xget(b)-xget(a)).slice(0,20).map((u,i)=>`<div class="rw"><i class="rk">${i+1}</i><span>${nm(u)}</span><b>${xget(u)} XP</b></div>`).join('')||'<p>Henüz kayıt yok.</p>';
+  $('#perNote').textContent=useW&&perX!=='t'&&D.wvm.some(u=>perX==='w'?u.weekPartial:u.monthPartial)?'Takip yeni başladı, değerler takibin başladığı günden itibaren.':'';
+  $('#penList').innerHTML=D.pen.slice(0,20).map(p=>`<div class="rw"><span>${esc(p.ign)}</span><b>${esc(p.reason)}${p.gold?' · '+p.gold+' altın':''}</b>${del('penalties/'+p.id,can('records'))}</div>`).join('')||'<p>Ceza yok.</p>';
+  $('#questList').innerHTML=D.wvq.slice(0,5).map(q=>`<div class="rw"><span>${fmt(q.end,{day:'numeric',month:'short'})}<br><small>${q.winner?'Birinci: '+esc(q.winner.ign)+' ('+q.winner.xp+' XP)':''}</small></span><b>${q.penaltyCount||0} ceza</b></div>`).join('')||'<p>Henüz kayıtlı görev yok.</p>';
   $('#memList').innerHTML=[...mem].sort((a,b)=>(a.role==='leader'?0:1)-(b.role==='leader'?0:1)||a.ign.localeCompare(b.ign,'tr')).map(u=>`<div class="pn"><div class="ev"><span class="av">${esc(u.ign[0]||'?')}</span><div><h3>${esc(u.ign)}</h3><p>${esc(roleName(u.role))} · ${esc(u.rank||'')}</p>${can('members')?`<button class="btn sm" data-rank="${u.id}">Rank düzenle</button> <button type="button" class="btn sm" data-pw="${u.id}">Şifre sıfırla</button>`:''}</div></div></div>`).join('')||empty('Henüz üye yok.');
 
   if(!isAdmin())return;
   $('#pendList').innerHTML=D.users.filter(u=>u.status==='pending').map(u=>`<div class="pn" style="margin-bottom:12px"><h3>${esc(u.ign)}</h3><p><small>${vtxt(V[u.id])||'Henüz kontrol edilmedi.'}</small></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm b" data-vf="${u.id}">Doğrula</button><button type="button" class="btn sm m" data-ok="${u.id}">Onayla</button><button type="button" class="btn sm" data-no="${u.id}">Reddet</button></div></div>`).join('')||'<p>Bekleyen yok.</p>';
   const sel=$('#recU'),v=sel.value;sel.innerHTML=mem.map(u=>`<option value="${u.id}">${esc(u.ign)}</option>`).join('');if(v)sel.value=v;
   $('#quesList').innerHTML=D.ques.map(q=>`<div class="rw"><span><b>${esc(q.name)}:</b> ${esc(q.text)}</span>${del('questions/'+q.id,true)}</div>`).join('')||'<p>Soru yok.</p>';
+  $('#propList').innerHTML=D.prop.map(p=>`<div class="pn" style="margin-bottom:10px"><b>${esc(p.ign)}</b><p><small>${esc(p.reason)} · ${p.gold} altın</small></p><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn sm m" data-pa="${p.id}">Onayla</button><button type="button" class="btn sm" data-pr="${p.id}">Reddet</button></div></div>`).join('')||'<p>Bekleyen öneri yok.</p>';
   if(isLeader()){
+    $('#syncInfo').textContent=D.sync?'Son senkron: '+fmt(D.sync.at?.seconds*1000,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+D.sync.members+' üye':'Henüz senkron olmadı.';
+    const rf=$('#rulesForm'),rk=JSON.stringify(D.rules);
+    if(rf._k!==rk){rf._k=rk;const r={enabled:false,mode:'proposal',startFrom:'',questMinXp:4500,questPenaltyGold:300,exemptStaff:true,exemptNew:true,...(D.rules||{})};
+      rf.enabled.checked=!!r.enabled;rf.mode.value=r.mode;rf.startFrom.value=r.startFrom;rf.questMinXp.value=r.questMinXp;rf.questPenaltyGold.value=r.questPenaltyGold;rf.exemptStaff.checked=!!r.exemptStaff;rf.exemptNew.checked=!!r.exemptNew}
     const opts=cur=>Object.entries(D.roles).map(([k,r])=>`<option value="${k}"${k===cur?' selected':''}>${esc(r.name)}</option>`).join('');
     const ra=$('#roleAssign'),key=JSON.stringify([mem.map(u=>[u.id,u.role]),D.roles]);
     if(ra._k!==key){ra._k=key;ra.innerHTML=mem.filter(u=>u.id!==me.uid).map(u=>`<div class="rw"><span>${esc(u.ign)}</span><select class="in" style="width:auto" data-role="${u.id}">${opts(u.role)}</select></div>`).join('')||'<p>Başka üye yok.</p>'}
@@ -444,6 +469,8 @@ document.addEventListener('click',async e=>{
     else if(d.ok)await updateDoc(doc(db,'users',d.ok),{status:'active'});
     else if(d.no)await updateDoc(doc(db,'users',d.no),{status:'rejected'});
     else if(d.rank){const u=D.users.find(x=>x.id===d.rank),r=prompt('Yeni rank:',u?.rank||'');if(r!==null)await updateDoc(doc(db,'users',d.rank),{rank:r.trim()})}
+    else if(d.pa){const q=D.prop.find(x=>x.id===d.pa);if(q){await addDoc(collection(db,'penalties'),{uid:'',ign:q.ign,reason:q.reason,gold:q.gold,at:serverTimestamp(),by:meDoc.ign+' (onay)',auto:true,questId:q.questId,playerId:q.playerId});await deleteDoc(doc(db,'penaltyProposals',q.id));toast('Ceza onaylandı')}}
+    else if(d.pr){await deleteDoc(doc(db,'penaltyProposals',d.pr));toast('Öneri reddedildi')}
     else if(d.pw){const u=D.users.find(x=>x.id===d.pw);if(u&&confirm(u.ign+' için geçici şifre oluşturulsun mu?')){const tk=await me.getIdToken();const r=await fetch(VERIFY_URL+'/reset',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({uid:d.pw,token:tk})});const j=await r.json().catch(()=>({}));if(r.ok&&j.password)prompt(u.ign+' için geçici şifre (üyeye ilet, girince kendi şifresini değiştirsin):',j.password);else toast(j.error||'Sıfırlanamadı')}}
     else if(d.vf){const u=D.users.find(x=>x.id===d.vf);if(u){V[u.id]='...';render();try{const r=await fetch(VERIFY_URL+'/verify?name='+encodeURIComponent(u.ign));V[u.id]=r.ok?await r.json():'err'}catch(x){V[u.id]='err'}render()}}
     else if(d.saverole){const perms={};$$(`[data-rp^="${d.saverole}:"]`).forEach(c=>perms[c.dataset.rp.split(':')[1]]=c.checked);await updateDoc(doc(db,'roles',d.saverole),{perms});toast('Rol kaydedildi')}
@@ -464,6 +491,8 @@ form('#recForm',async f=>{
 
 $('#pwBtn').addEventListener('click',async()=>{menu(false);const np=prompt('Yeni şifre (en az 6 karakter):');if(!np)return;if(np.length<6){toast('En az 6 karakter olmalı.');return}
   try{await updatePassword(auth.currentUser,np);toast('Şifren değişti.')}catch(x){toast(x.code==='auth/requires-recent-login'?'Güvenlik için çıkış yapıp tekrar giriş yap, sonra dene.':errMsg(x))}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;const g=b.closest('[data-perfor]');if(!g)return;if(g.dataset.perfor==='d')perD=b.dataset.per;else perX=b.dataset.per;g.querySelectorAll('[data-per]').forEach(x=>x.classList.toggle('y',x===b));render()});
+$('#rulesForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;try{await setDoc(doc(db,'config','rules'),{enabled:f.enabled.checked,mode:f.mode.value,startFrom:f.startFrom.value,questMinXp:+f.questMinXp.value||0,questPenaltyGold:+f.questPenaltyGold.value||0,exemptStaff:f.exemptStaff.checked,exemptNew:f.exemptNew.checked});toast('Kurallar kaydedildi')}catch(x){toast(errMsg(x))}});
 /* yedek */
 $('#backup').addEventListener('click',async()=>{try{
   const out={exportedAt:new Date().toISOString()};
