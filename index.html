@@ -264,6 +264,7 @@ small{opacity:.7;font-weight:600}
     <label class="fld">Neden (ceza için)<input name="r" maxlength="100"></label>
     <button class="btn y sm">Kaydet</button></form>
   <div class="pn p" data-perm="records" hidden><h3>Ceza önerileri</h3><div id="propList"></div></div>
+  <div class="pn" id="rulesSum" data-perm="leader" hidden></div>
   <form class="pn" id="rulesForm" data-perm="leader" hidden><h3>Otomatik kurallar</h3>
     <p><small id="syncInfo"></small></p>
     <label class="perm"><input type="checkbox" name="enabled"> Otomatik ceza takibi açık</label>
@@ -472,9 +473,9 @@ function render(){
   const dk={c:'donCurrent',t:'donTotal'}[perD],xk={t:'xp',w:'weekXp',m:'monthXp'}[perX];
   const dget=useW?(u=>u[dk]||0):(u=>u.donated||0),xget=useW?(u=>u[xk]||0):(u=>u.xp||0),nm=u=>esc(u.ign||u.username);
   const byD=[...src].sort((a,b)=>dget(b)-dget(a)),mx=Math.max(1,dget(byD[0]||{}));
-  const dmin=(D.rules&&D.rules.donQuestMin)||650,curMode=useW&&perD==='c',dlist=curMode?byD.filter(u=>dget(u)>0):byD;
-  $('#donList').innerHTML=dlist.map((u,i)=>{const q=curMode&&dget(u)>=dmin;return `<div class="rw"><i class="rk" style="${q?'background:var(--m)':''}">${q?'✓':i+1}</i><span>${nm(u)}<div class="bar"><i style="--w:${Math.round(dget(u)/mx*100)}%"></i></div></span><b>${dget(u)}</b></div>`}).join('')||'<p>Henüz kayıt yok.</p>';
-  $('#curNote').textContent=curMode?'Son görev alımından sonra atılan bağışlar. '+dmin+' altın ve üzeri olanlarda ✓ göreve katılım aktif.'+(D.sync&&D.sync.questBuyAt?' Görev alındı: '+fmt(D.sync.questBuyAt,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):''):'';
+  const dmin=(D.rules&&D.rules.donQuestMin)||650,curMode=useW&&perD==='c',pg=u=>D.pen.filter(p=>p.gold>0&&((p.playerId&&p.playerId===u.playerId)||(p.ign||'').toLowerCase()===(u.ign||u.username||'').toLowerCase())).reduce((s,p)=>s+p.gold,0),dlist=curMode?byD.filter(u=>dget(u)>0||pg(u)>0):byD;
+  $('#donList').innerHTML=dlist.map((u,i)=>{const q=curMode&&dget(u)>=dmin,ex=q?dget(u)-dmin:0,pn=curMode?pg(u):0,xt=curMode&&u.donExtraTotal>0?u.donExtraTotal:0;return `<div class="rw"><i class="rk" style="${q?'background:var(--m)':''}">${q?'✓':i+1}</i><span>${nm(u)}<div class="bar"><i style="--w:${Math.round(dget(u)/mx*100)}%"></i></div>${xt?`<small>Biriken fazla: ${xt} altın</small>`:''}${pn?`<small style="display:block;color:#C0392B"><b>-${pn} altın ceza</b></small>`:''}</span><b>${q&&ex>0?dmin+'+'+ex:dget(u)}</b></div>`}).join('')||'<p>Henüz kayıt yok.</p>';
+  $('#curNote').textContent=curMode?'Son görev alımından sonra atılan bağışlar. '+dmin+' altın ve üzeri olanlarda ✓ göreve katılım aktif. "650+30" = görev ücretinden fazla atılan altın.'+(D.sync&&D.sync.questBuyAt?' Görev alındı: '+fmt(D.sync.questBuyAt,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):''):'';
   $('#xpList').innerHTML=[...src].sort((a,b)=>xget(b)-xget(a)).slice(0,20).map((u,i)=>`<div class="rw"><i class="rk">${i+1}</i><span>${nm(u)}</span><b>${xget(u)} XP</b></div>`).join('')||'<p>Henüz kayıt yok.</p>';
   $('#perNote').textContent=useW&&perX!=='t'&&D.wvm.some(u=>perX==='w'?u.weekPartial:u.monthPartial)?'Takip yeni başladı, değerler takibin başladığı günden itibaren.':'';
   {const unread=D.inbox.filter(m=>!m.read).length,tm=x=>fmt(x?.seconds*1000,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -504,6 +505,7 @@ function render(){
   $('#propList').innerHTML=D.prop.map(p=>`<div class="pn" style="margin-bottom:10px"><b>${esc(p.ign)}</b><p><small>${esc(p.reason)} · ${p.gold} altın</small></p><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn sm m" data-pa="${p.id}">Onayla</button><button type="button" class="btn sm" data-pr="${p.id}">Reddet</button></div></div>`).join('')||'<p>Bekleyen öneri yok.</p>';
   if(isLeader()){
     $('#syncInfo').textContent=D.sync?'Son senkron: '+fmt(D.sync.at?.seconds*1000,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+D.sync.members+' üye':'Henüz senkron olmadı.';
+    {const r=D.rules;$('#rulesSum').innerHTML='<h3>Kayıtlı kural</h3>'+(r?`<div class="rw"><span>Görevde en az <b>${r.questMinXp}</b> XP, değilse <b>${r.questPenaltyGold}</b> altın ceza<br><small>${r.enabled?'Açık':'Kapalı'} · ${r.mode==='auto'?'Otomatik':'Öneri'} · Katılım bağışı ${r.donQuestMin} altın</small></span></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn sm y" data-redit="1">Düzenle</button><button type="button" class="btn sm" data-rdel="1">Sil</button></div>`:'<p>Kayıtlı kural yok.</p>')}
     const rf=$('#rulesForm'),rk=JSON.stringify(D.rules);
     if(rf._k!==rk){rf._k=rk;const r={enabled:false,mode:'proposal',startFrom:'',questMinXp:4500,questPenaltyGold:300,donQuestMin:650,exemptStaff:true,exemptNew:true,...(D.rules||{})};
       rf.enabled.checked=!!r.enabled;rf.mode.value=r.mode;rf.startFrom.value=r.startFrom;rf.questMinXp.value=r.questMinXp;rf.questPenaltyGold.value=r.questPenaltyGold;rf.donQuestMin.value=r.donQuestMin;rf.exemptStaff.checked=!!r.exemptStaff;rf.exemptNew.checked=!!r.exemptNew}
@@ -524,7 +526,9 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
   if(t.id==='openGate'){guest=false;try{sessionStorage.removeItem('g')}catch(x){}mode('up');access();return}
   try{
-    if(d.del){if(confirm('Silinsin mi?'))await deleteDoc(doc(db,...d.del.split('/')))}
+    if(d.redit){const f=$('#rulesForm');f.scrollIntoView({behavior:'smooth',block:'center'});f.questMinXp.focus()}
+    else if(d.rdel){if(confirm('Kural silinsin mi? Otomatik ceza takibi durur.')){await deleteDoc(doc(db,'config','rules'));toast('Kural silindi')}}
+    else if(d.del){if(confirm('Silinsin mi?'))await deleteDoc(doc(db,...d.del.split('/')))}
     else if(d.join){await setDoc(doc(db,'giveaways',d.join,'entries',me.uid),{ign:meDoc.ign,at:serverTimestamp()});toast('Katıldın!')}
     else if(d.draw)await draw(d.draw);
     else if(d.ok)await updateDoc(doc(db,'users',d.ok),{status:'active'});
