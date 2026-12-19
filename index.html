@@ -222,7 +222,7 @@ small{opacity:.7;font-weight:600}
 </div>
   <div data-pane="chat" hidden>
     <div class="pn" id="mchat" style="max-height:380px;overflow:auto"></div>
-    <form id="mchatForm" style="display:flex;gap:8px;margin-top:10px"><input class="in" name="t" placeholder="Mesaj yaz…" maxlength="300" required autocomplete="off"><button class="btn sm y">Gönder</button></form>
+    <form id="mchatForm" style="display:flex;gap:8px;margin-top:10px"><input class="in" name="t" placeholder="Mesaj yaz…" maxlength="300" required autocomplete="off"><input type="file" name="f" accept="image/*" hidden><button type="button" class="btn sm" id="mchatPic" title="Fotoğraf gönder">📷</button><button class="btn sm y">Gönder</button></form>
   </div>
 </section>
 
@@ -494,7 +494,7 @@ function render(){
    const rows=D.pp.map(p=>{const w=ppView(p);return{ign:p.ign,pts:perL==='w'?w.weekPoints:w.total,champs:w.champs,rk:rankOf(rankScore({id:p.id,ign:p.ign},wm)).name}}).filter(r=>r.pts>0).sort((a,b)=>b.pts-a.pts).slice(0,15);
    $('#gLeague').innerHTML=rows.map((r,i)=>`<div class="rw"><i class="rk">${i+1}</i><span>${esc(r.ign)} <small>${esc(r.rk)}${r.champs?' · şampiyon ×'+r.champs:''}</small></span><b>${r.pts}</b></div>`).join('')||'<p>Henüz puan yok. İlk sen ol.</p>';
    $('#leagueNote').textContent=perL==='w'?'Hafta Pazartesi günü sıfırlanır. İlk 3 duyuruda ilan edilir, birinci şampiyonluk kazanır.':'';
-   $('#mchat').innerHTML=D.mchat.map(c=>`<p style="margin:6px 0"><b>${esc(c.by)}</b> <small>${fmt(c.at?.seconds*1000,{hour:'2-digit',minute:'2-digit'})}</small><br>${esc(c.text)}${(c.uid===me.uid||can('members'))?` <button type="button" class="btn sm" data-cdel="${c.id}">Sil</button>`:''}</p>`).join('')||'<p><small>Henüz mesaj yok. İlk mesajı sen yaz.</small></p>';
+   $('#mchat').innerHTML=D.mchat.map(c=>`<p style="margin:6px 0"><b>${esc(c.by)}</b> <small>${fmt(c.at?.seconds*1000,{hour:'2-digit',minute:'2-digit'})}</small><br>${esc(c.text)}${typeof c.img==='string'&&c.img.startsWith('data:image/jpeg;base64,')?`<br><img src="${c.img}" loading="lazy" alt="" style="max-width:100%;max-height:240px;border-radius:10px;margin-top:4px">`:''}${(c.uid===me.uid||can('members'))?` <button type="button" class="btn sm" data-cdel="${c.id}">Sil</button>`:''}</p>`).join('')||'<p><small>Henüz mesaj yok. İlk mesajı sen yaz.</small></p>';
    {const el=$('#mchat');el.scrollTop=el.scrollHeight}}
   if(!isAdmin())return;
   $('#pendList').innerHTML=D.users.filter(u=>u.status==='pending').map(u=>`<div class="pn" style="margin-bottom:12px"><h3>${esc(u.ign)}</h3><p><small>${vtxt(V[u.id])||'Henüz kontrol edilmedi.'}</small></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm b" data-vf="${u.id}">Doğrula</button><button type="button" class="btn sm m" data-ok="${u.id}">Onayla</button><button type="button" class="btn sm" data-no="${u.id}">Reddet</button></div></div>`).join('')||'<p>Bekleyen yok.</p>';
@@ -573,6 +573,12 @@ $('#backup').addEventListener('click',async()=>{try{
 }catch(x){toast(errMsg(x))}});
 
 form('#chatForm',f=>addDoc(collection(db,'staffChat'),{text:f.t.value.trim(),by:meDoc.ign,uid:me.uid,at:serverTimestamp()}));
+const shrink=file=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);let s=Math.min(1,720/Math.max(im.width,im.height)),q=.7,out;const c=document.createElement('canvas');for(let i=0;i<6;i++){c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<=150000)return ok(out);s*=.8;q=Math.max(.4,q-.1)}no(new Error('big'))};im.onerror=()=>no(new Error('bad'));im.src=u});
+$('#mchatPic').onclick=()=>$('#mchatForm').f.click();
+$('#mchatForm').f.addEventListener('change',async e=>{const fi=e.target.files[0];e.target.value='';if(!fi||!active())return;
+  if(!/^image\//.test(fi.type)){toast('Sadece fotoğraf gönderilebilir');return}
+  if(Date.now()-mchatLast<3000){toast('Biraz yavaş.');return}mchatLast=Date.now();
+  try{const img=await shrink(fi),fm=$('#mchatForm'),t=fm.t.value.trim();fm.t.value='';await wt(addDoc(collection(db,'chat'),{text:t,img,by:meDoc.ign,uid:me.uid,at:serverTimestamp()}),20000);toast('Fotoğraf gönderildi')}catch(x){toast(x.message==='big'||x.message==='bad'?'Fotoğraf işlenemedi':errMsg(x))}});
 $('#mchatForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,t=f.t.value.trim();if(!t||!active())return;
   if(Date.now()-mchatLast<3000){toast('Biraz yavaş yaz.');return}mchatLast=Date.now();f.t.value='';
   try{await wt(addDoc(collection(db,'chat'),{text:t,by:meDoc.ign,uid:me.uid,at:serverTimestamp()}));pp((x,add,badge)=>{if(!x.done.chat){x.done.chat=true;add(5)}badge('chat1')})}catch(x){toast(errMsg(x))}});
