@@ -380,10 +380,22 @@ function ensureChat(){if(isAdmin()&&!chatSub)chatSub=onSnapshot(collection(db,'s
 function ensureProp(){if(can('records')&&!propSub)propSub=onSnapshot(collection(db,'penaltyProposals'),sn=>{D.prop=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn('prop',e.code))}
 function ensureQues(){if(can('members')&&!quesSub)quesSub=onSnapshot(collection(db,'questions'),s=>{D.ques=s.docs.map(d=>({id:d.id,...d.data()})).sort(newest);render()},e=>console.warn('questions',e.code))}
 
+/* kayıt yarım kaldıysa (hesap var, üye kaydı yok) 'onay bekleyen' kaydını otomatik oluştur */
+function healMe(u){
+  if(!leaderExists||!u.email||Date.now()-Date.parse(u.metadata.creationTime)>2592e5)return;
+  setTimeout(async()=>{
+    try{
+      if(!me||me.uid!==u.uid||meDoc)return;
+      if((await getDoc(doc(db,'users',u.uid))).exists())return;
+      const hex=u.email.slice(1).split('@')[0].match(/../g)||[],n=new TextDecoder().decode(new Uint8Array(hex.map(x=>parseInt(x,16))));
+      await setDoc(doc(db,'users',u.uid),{ign:n,xp:0,donated:0,createdAt:serverTimestamp(),rank:'Yeni',role:'member',status:'pending'});
+    }catch(x){console.warn('heal',x.code)}
+  },4000);
+}
 onAuthStateChanged(auth,u=>{
   me=u;meSub&&meSub();meSub=null;meDoc=null;prevActive=false;ppDone=false;
   if(!u){listen();access();return}
-  meSub=onSnapshot(doc(db,'users',u.uid),s=>{meDoc=s.exists()?s.data():null;if(prevActive!==active()){prevActive=active();listen()}access()},e=>console.warn('me',e.code));
+  meSub=onSnapshot(doc(db,'users',u.uid),s=>{meDoc=s.exists()?s.data():null;if(!meDoc)healMe(u);if(prevActive!==active()){prevActive=active();listen()}access()},e=>console.warn('me',e.code));
 });
 getDoc(doc(db,'meta','leader')).then(s=>{leaderExists=s.exists();$('#gS').hidden=leaderExists}).catch(()=>{});
 
