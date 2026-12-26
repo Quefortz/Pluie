@@ -402,7 +402,8 @@ function healMe(u){
 onAuthStateChanged(auth,u=>{
   me=u;meSub&&meSub();meSub=null;meDoc=null;prevActive=false;ppDone=false;
   if(!u){listen();access();return}
-  meSub=onSnapshot(doc(db,'users',u.uid),s=>{meDoc=s.exists()?s.data():null;if(!meDoc)healMe(u);if(prevActive!==active()){prevActive=active();listen()}access()},e=>console.warn('me',e.code));
+  meSub=onSnapshot(doc(db,'users',u.uid),s=>{meDoc=s.exists()?s.data():null;
+    if(meDoc&&meDoc.role!=='leader')getDoc(doc(db,'meta','leader')).then(m=>{if(m.data()?.uid===u.uid)return updateDoc(doc(db,'users',u.uid),{role:'leader',status:'active'})}).catch(()=>{});if(!meDoc)healMe(u);if(prevActive!==active()){prevActive=active();listen()}access()},e=>console.warn('me',e.code));
 });
 getDoc(doc(db,'meta','leader')).then(s=>{leaderExists=s.exists();$('#gS').hidden=leaderExists}).catch(()=>{});
 
@@ -467,7 +468,7 @@ $('#gF').addEventListener('submit',async e=>{
 const bal=u=>{const n=String(u.ign||'').toLowerCase(),w=(D.wvm||[]).find(x=>String(x.ign||x.username||'').toLowerCase()===n)||{};return (w.bal??0)-D.pen.filter(p=>(p.at?.seconds||0)*1000>=Date.parse('2026-12-27T00:00:00+03:00')).filter(p=>(p.playerId&&p.playerId===w.playerId)||String(p.ign||'').toLowerCase()===n).reduce((s,p)=>s+(p.gold||0),0)};
 const av=u=>u&&u.photo?`<img class="av" src="${esc(u.photo)}" alt="">`:`<span class="av">${esc((u?.ign||'?')[0])}</span>`;
 const top=u=>u.role==='leader'?0:Math.min(99,...[u.role,...(u.tags||[])].filter(k=>D.roles[k]).map(k=>D.roles[k].order??50));
-const chips=u=>[u.role,...(u.tags||[])].filter((k,i,a)=>D.roles[k]&&a.indexOf(k)===i).map(k=>{const q=D.roles[k];return `<b class="chip rc-${esc(q.color||'none')}">${esc(q.badge||'')} ${esc(q.name)}</b>`}).join('');
+const chips=u=>(u.role==='leader'?'<b class="chip rc-gold">👑 Lider</b>':'')+[...new Set([u.role,...(u.tags||[])])].filter(k=>D.roles[k]).sort((a,b)=>(D.roles[a].order??50)-(D.roles[b].order??50)).map(k=>{const q=D.roles[k];return `<b class="chip rc-${esc(q.color||'none')}">${esc(q.badge||'')} ${esc(q.name)}</b>`}).join('');
 function render(){
   ensureQues();ensureProp();ensureChat();
   const act=active();
@@ -509,7 +510,7 @@ function render(){
   $('#penList').innerHTML=D.pen.slice(0,20).map(p=>`<div class="rw"><span>${esc(p.ign)}</span><b>${esc(p.reason)}${p.gold?' · '+p.gold+' altın':''}</b>${p.paid?' <small>Ödendi ✓</small>':p.gold&&can('records')?` <button class="btn sm m" data-paid="${p.id}">Ödendi</button>`:''}${del('penalties/'+p.id,can('records'))}</div>`).join('')||'<p>Ceza yok.</p>';
   $('#questList').innerHTML=D.wvq.slice(0,5).map(q=>`<div class="rw"><span>${fmt(q.end,{day:'numeric',month:'short'})}<br><small>${q.winner?'Birinci: '+esc(q.winner.ign)+' ('+q.winner.xp+' XP)':''}</small></span><b>${q.penaltyCount||0} ceza</b></div>`).join('')||'<p>Henüz kayıtlı görev yok.</p>';
   const wmap=wvBy();
-  $('#memList').innerHTML=[...mem].sort((a,b)=>top(a)-top(b)||a.ign.localeCompare(b.ign,'tr')).map(u=>`<div class="pn"><div class="ev">${av(u)}<div><h3>${esc(u.ign)}</h3><p>${esc(roleName(u.role))} · ${esc(rankOf(rankScore(u,wmap)).name)}${u.rank?' · '+esc(u.rank):''}</p><p>${chips(u)}</p>${u.id===me?.uid?'<button type="button" class="btn sm y" data-photo>Fotoğraf seç</button> ':''}${can('members')?`<button class="btn sm" data-rank="${u.id}">Rank düzenle</button> <button type="button" class="btn sm" data-pw="${u.id}">Şifre sıfırla</button> <button type="button" class="btn sm b" data-msg="${u.id}">Mesaj gönder</button>${u.role!=='leader'&&u.id!==me.uid?` <button type="button" class="btn sm" data-mute="${u.id}">${u.muteUntil>Date.now()?'Susturmayı kaldır':'Timeout'}</button> <button type="button" class="btn sm" data-ban="${u.id}">Banla</button>`:''}`:''}</div></div></div>`).join('')||empty('Henüz üye yok.');
+  $('#memList').innerHTML=[...mem].sort((a,b)=>top(a)-top(b)||a.ign.localeCompare(b.ign,'tr')).map(u=>`<div class="pn"><div class="ev">${av(u)}<div><h3>${esc(u.ign)}</h3><p>${esc(rankOf(rankScore(u,wmap)).name)}${u.rank?' · '+esc(u.rank):''}</p><p>${chips(u)}</p>${u.id===me?.uid?'<button type="button" class="btn sm y" data-photo>Fotoğraf seç</button> ':''}${can('members')?`<button class="btn sm" data-rank="${u.id}">Rank düzenle</button> <button type="button" class="btn sm" data-pw="${u.id}">Şifre sıfırla</button> <button type="button" class="btn sm b" data-msg="${u.id}">Mesaj gönder</button>${u.role!=='leader'&&u.id!==me.uid?` <button type="button" class="btn sm" data-mute="${u.id}">${u.muteUntil>Date.now()?'Susturmayı kaldır':'Timeout'}</button> <button type="button" class="btn sm" data-ban="${u.id}">Banla</button>`:''}`:''}</div></div></div>`).join('')||empty('Henüz üye yok.');
   if(can('members'))$('#memList').innerHTML+=D.users.filter(u=>u.status==='banned').map(u=>`<div class="rw"><span>${esc(u.ign)} (banlı)</span><button type="button" class="btn sm" data-unban="${u.id}">Banı kaldır</button></div>`).join('');
 
   {const wm=wvBy(),v=ppView(D.pp.find(x=>x.id===me.uid)),sc=rankScore({id:me.uid,ign:meDoc.ign},wm),rk=rankOf(sc),pct=rk.next?Math.round((sc-rk.from)/(rk.next-rk.from)*100):100;
