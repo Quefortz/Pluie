@@ -539,7 +539,7 @@ function render(){
     const ra=$('#roleAssign'),key=JSON.stringify([mem.map(u=>[u.id,u.role,u.tags]),D.roles]);
     if(ra._k!==key){ra._k=key;ra.innerHTML=mem.map(u=>`<div class="rw"><span>${esc(u.ign)}</span><select class="in" style="width:auto" data-role="${u.id}"${u.id===me.uid?' disabled':''}>${opts(u.role)}</select><div style="width:100%">${Object.entries(D.roles).map(([k,q])=>`<label class="perm"><input type="checkbox" data-tag="${u.id}" value="${k}"${(u.tags||[]).includes(k)?' checked':''}> ${esc(q.name)}</label>`).join('')}</div></div>`).join('')||'<p>Başka üye yok.</p>'}
     const rb=$('#roleBox'),k2=JSON.stringify(D.roles);
-    if(rb._k!==k2){rb._k=k2;rb.innerHTML=Object.entries(D.roles).map(([k,r])=>`<div class="pn" style="margin-bottom:12px"><h3>${esc(r.name)}</h3>${Object.entries(PERMS).map(([p,l])=>`<label class="perm"><input type="checkbox" data-rp="${k}:${p}"${r.perms?.[p]?' checked':''}> ${l}</label>`).join('')}<select class="in" data-rcol="${k}">${[['none','Renksiz'],['gold','Altın'],['silver','Gümüş'],['bronze','Bronz'],['ys','Sarı-lacivert'],['pink','Pembe'],['blue','Mavi']].map(([v,l])=>`<option value="${v}"${r.color===v?' selected':''}>${l}</option>`).join('')}</select><input class="in" type="number" min="1" data-rord="${k}" placeholder="Sıra (1 = en üst)" value="${r.order??''}"><input class="in" data-rbad="${k}" maxlength="4" placeholder="Rozet (emoji)" value="${esc(r.badge||'')}"><button class="btn sm y" data-saverole="${k}">Kaydet</button></div>`).join('')}
+    if(rb._k!==k2){rb._k=k2;rb.innerHTML=Object.entries(D.roles).map(([k,r])=>`<div class="pn" style="margin-bottom:12px"><h3>${esc(r.name)}</h3>${Object.entries(PERMS).map(([p,l])=>`<label class="perm"><input type="checkbox" data-rp="${k}:${p}"${r.perms?.[p]?' checked':''}> ${l}</label>`).join('')}<select class="in" data-rcol="${k}">${[['none','Renksiz'],['gold','Altın'],['silver','Gümüş'],['bronze','Bronz'],['ys','Sarı-lacivert'],['pink','Pembe'],['blue','Mavi']].map(([v,l])=>`<option value="${v}"${r.color===v?' selected':''}>${l}</option>`).join('')}</select><input class="in" type="number" min="1" data-rord="${k}" placeholder="Sıra (1 = en üst)" value="${r.order??''}"><input class="in" data-rbad="${k}" maxlength="4" placeholder="Rozet (emoji)" value="${esc(r.badge||'')}"><button class="btn sm y" data-saverole="${k}">Kaydet</button>${k==='member'?'':` <button type="button" class="btn sm" data-rdel="${k}">Rolü sil</button>`}</div>`).join('')}
   }
 }
 
@@ -816,6 +816,10 @@ document.addEventListener('click',async e=>{const d=e.target.closest('[data-ban]
  if(d.ban){if(!confirm(u.ign+' banlansın mı?'))return;v={status:'banned'}}else if(d.unban)v={status:'active'};
  else if(u.muteUntil>Date.now())v={muteUntil:0};else{const n=+prompt('Kaç dakika susturulsun?','10');if(!(n>0))return;v={muteUntil:Date.now()+n*6e4}}
  try{await updateDoc(doc(db,'users',id),v);toast('Tamam')}catch(x){toast(errMsg(x))}});
+
+document.addEventListener('click',async e=>{const id=e.target.closest('[data-rdel]')?.dataset.rdel;if(!id||!confirm(D.roles[id]?.name+' rolü silinsin mi?'))return;
+ try{for(const u of D.users){const v={};if(u.role===id)v.role='member';if(u.tags?.includes(id))v.tags=u.tags.filter(x=>x!==id);if(Object.keys(v).length)await updateDoc(doc(db,'users',u.id),v)}
+  await deleteDoc(doc(db,'roles',id));toast('Rol silindi')}catch(x){toast(errMsg(x))}});
 
 const SN=7,SD=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
 function sosGain(b,r,c,l){const at=(y,x)=>y>=0&&x>=0&&y<SN&&x<SN?b[y*SN+x]:'';let n=0;
